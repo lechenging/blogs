@@ -1,0 +1,20 @@
+name = "blogs-rust-preview"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+
+[build]
+command = "node stage.mjs && wasm-pack build --target web --out-dir pkg --out-name blog --release"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blogs-preview"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[r2_buckets]]
+binding = "MY_BUCKET"
+bucket_name = "blogs-preview"

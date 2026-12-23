@@ -5,8 +5,8 @@
     if (!widget) return;
 
     widget.innerHTML = [
-        '<button class="maoya-trigger" type="button" aria-label="冒芽站内助手" aria-expanded="false" aria-controls="maoya-panel">',
-        '  <span class="maoya-avatar" aria-hidden="true"><img src="/assets/maoya.svg" alt="" width="82" height="78"><span class="maoya-avatar-fallback" hidden>芽</span></span>',
+        '<button class="maoya-trigger" type="button" aria-label="冒芽站内助手" title="点击打开助手，按住拖动冒芽" aria-expanded="false" aria-controls="maoya-panel">',
+        '  <span class="maoya-avatar" aria-hidden="true"><img src="/assets/maoya.svg" alt="" draggable="false" width="82" height="78"><span class="maoya-avatar-fallback" hidden>芽</span></span>',
         '</button>',
         '<section class="maoya-panel" id="maoya-panel" aria-labelledby="maoya-title" hidden>',
         '  <div class="maoya-panel-header"><h2 class="maoya-title" id="maoya-title">冒芽</h2>',
@@ -41,6 +41,9 @@
     let isScrolling = false;
     let isHovered = false;
     let trips = 0;
+    let drag = null;
+    let suppressClick = false;
+    let restUntil = 0;
 
     try {
         stayPut = localStorage.getItem(motionKey) === 'true';
@@ -115,6 +118,7 @@
     }
 
     function resetPosition() {
+        endDrag(true);
         stop();
         trigger.style.transform = '';
         avatar.style.removeProperty('--facing');
@@ -235,10 +239,10 @@
 
     function syncActivity() {
         stop();
-        if (widget.hidden || petImage.hidden || reducedMotion.matches || document.hidden ||
+        if (drag || widget.hidden || petImage.hidden || reducedMotion.matches || document.hidden ||
             isScrolling || isHovered || !panel.hidden || trigger.matches(':focus-visible') ||
             document.activeElement?.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-        timer = setTimeout(nextTrip, random(3000, 5500));
+        timer = setTimeout(nextTrip, Math.max(random(3000, 5500), restUntil - performance.now()));
     }
 
     function syncMotionControl() {
@@ -249,7 +253,14 @@
         syncActivity();
     }
 
-    trigger.addEventListener('click', () => showPanel(panel.hidden));
+    trigger.addEventListener('click', event => {
+        // Browsers can emit click after a captured drag. Keyboard clicks have detail 0.
+        if (suppressClick && event.detail !== 0) {
+            suppressClick = false;
+            return;
+        }
+        showPanel(panel.hidden);
+    });
     close.addEventListener('click', () => showPanel(false, true));
     search.addEventListener('click', () => {
         showPanel(false);
@@ -279,13 +290,63 @@
         isHovered = false;
         syncActivity();
     });
-    trigger.addEventListener('pointerdown', stop);
-    trigger.addEventListener('pointercancel', syncActivity);
+    trigger.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0 || drag) return;
+        stop();
+        suppressClick = false;
+        const pet = trigger.getBoundingClientRect();
+        drag = {
+            id: event.pointerId, x: event.clientX, y: event.clientY,
+            left: pet.left, top: pet.top, original: trigger.style.transform,
+            bounds: bounds(), moved: false
+        };
+        trigger.setPointerCapture(event.pointerId);
+    });
+
+    trigger.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.moved) {
+            if (Math.hypot(dx, dy) < 6) return;
+            drag.moved = true;
+            trigger.classList.add('is-dragging');
+            if (!panel.hidden) showPanel(false);
+        }
+        const { anchor, maxX, maxY } = drag.bounds;
+        const x = clamp(drag.left + dx, 12, maxX);
+        const y = clamp(drag.top + dy, 12, maxY);
+        trigger.style.transform = translate(x - anchor.left, y - anchor.top);
+    });
+
+    function endDrag(cancelled) {
+        if (!drag) return;
+        const { id, moved, original } = drag;
+        drag = null;
+        suppressClick = moved || cancelled;
+        trigger.classList.remove('is-dragging');
+        if (trigger.hasPointerCapture(id)) trigger.releasePointerCapture(id);
+        if (cancelled) trigger.style.transform = original;
+        else if (moved) restUntil = performance.now() + 10000;
+        syncActivity();
+    }
+
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        trigger.addEventListener(type, event => {
+            if (event.pointerId === drag?.id) endDrag(type !== 'pointerup');
+        });
+    }
+    window.addEventListener('blur', () => endDrag(true));
 
     document.addEventListener('pointerdown', (event) => {
         if (!panel.hidden && !widget.contains(event.target)) showPanel(false);
     });
     document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && drag) {
+            event.preventDefault();
+            endDrag(true);
+            return;
+        }
         if (event.key === 'Escape' && !panel.hidden) {
             event.preventDefault();
             showPanel(false, widget.contains(document.activeElement));
@@ -318,6 +379,7 @@
         const isPreviewing = Boolean(overlay && overlay.classList.contains('active'));
         widget.hidden = isPreviewing;
         if (isPreviewing) {
+            endDrag(true);
             isHovered = false;
             showPanel(false);
         } else {

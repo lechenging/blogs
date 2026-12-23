@@ -1,4 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 204 192">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .eyes {
+        transform-origin: 99px 101px;
+        animation: maoya-blink 19s linear infinite;
+      }
+      .foot-right {
+        transform-origin: 156px 163px;
+        animation: maoya-kick 13s ease-in-out infinite;
+      }
+    }
+    @keyframes maoya-blink {
+      0%, 9%, 10.5%, 34%, 35.5%, 53%, 54.5%, 55%, 56.5%, 85%, 86.5%, 100% { transform: scaleY(1); }
+      9.7%, 34.7%, 53.7%, 55.7%, 85.7% { transform: scaleY(.09); }
+    }
+    @keyframes maoya-kick {
+      0%, 34%, 40%, 81%, 87%, 100% { transform: none; }
+      36.5%, 83.5% { transform: translate(3px, -2px) rotate(-33deg); }
+      38%, 85% { transform: translate(1px, 0) rotate(-8deg); }
+    }
+  </style>
   <defs>
     <linearGradient id="body" x2=".85" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#41a7ff"/>
@@ -10,7 +31,8 @@
       <stop offset="1" stop-color="#1ac993"/>
     </linearGradient>
   </defs>
-  <path fill="#172f56" d="M51 162v14q-3 8-14 8t-10-5q0-6 11-9l3-9m112 1v14q3 8 14 8t10-5q0-6-11-9l-3-9"/>
+  <path fill="#172f56" d="M51 162v14q-3 8-14 8t-10-5q0-6 11-9l3-9"/>
+  <path class="foot-right" fill="#172f56" d="M153 162v14q3 8 14 8t10-5q0-6-11-9l-3-9"/>
   <path d="M105 51C103 34 94 24 77 18" fill="none" stroke="#1aa77b" stroke-width="6" stroke-linecap="round"/>
   <path d="M102 31C92 10 74 4 55 12C62 31 81 41 102 31Z" fill="url(#leaf)" stroke="#159d78" stroke-width="2.4"/>
   <path d="M65 17Q85 20 98 30" fill="none" stroke="#e6ffe8" opacity=".72" stroke-width="2" stroke-linecap="round"/>
@@ -23,16 +45,18 @@
     <ellipse cx="55" cy="121" rx="8" ry="4"/>
     <ellipse cx="147" cy="121" rx="8" ry="4"/>
   </g>
-  <g fill="#f8fdff">
-    <ellipse cx="78" cy="101" rx="16.5" ry="19.5"/>
-    <ellipse cx="120" cy="101" rx="16.5" ry="19.5"/>
-  </g>
-  <g fill="#132e58">
-    <ellipse cx="81" cy="103" rx="7.9" ry="9.5"/>
-    <ellipse cx="123" cy="103" rx="7.9" ry="9.5"/>
-  </g>
-  <g fill="#fff">
-    <circle cx="83.4" cy="99.9" r="2.3"/>
-    <circle cx="125.4" cy="99.9" r="2.3"/>
+  <g class="eyes">
+    <g fill="#f8fdff">
+      <ellipse cx="78" cy="101" rx="16.5" ry="19.5"/>
+      <ellipse cx="120" cy="101" rx="16.5" ry="19.5"/>
+    </g>
+    <g fill="#132e58">
+      <ellipse cx="81" cy="103" rx="7.9" ry="9.5"/>
+      <ellipse cx="123" cy="103" rx="7.9" ry="9.5"/>
+    </g>
+    <g fill="#fff">
+      <circle cx="83.4" cy="99.9" r="2.3"/>
+      <circle cx="125.4" cy="99.9" r="2.3"/>
+    </g>
   </g>
 </svg>

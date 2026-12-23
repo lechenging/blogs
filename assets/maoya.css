@@ -1,7 +1,6 @@
 .maoya {
     --maoya-bottom: max(24px, env(safe-area-inset-bottom));
     --maoya-right: max(24px, env(safe-area-inset-right));
-    --maoya-blue: #194bcc;
     --maoya-ink: #172f53;
     position: fixed;
     z-index: 55;
@@ -25,37 +24,20 @@
 }
 
 .maoya-trigger {
-    position: relative;
     display: grid;
-    min-height: 44px;
-    min-width: 128px;
-    padding: 0 16px;
     place-items: center;
-    border: 1px solid #fff;
-    border-radius: 24px;
-    background: var(--maoya-blue);
-    box-shadow: 0 3px 12px #18376335;
-    color: #fff;
-}
-
-.maoya-trigger:hover {
-    background: #1340b2;
-}
-
-.maoya-caption {
-    font-size: 14px;
-    font-weight: 700;
-    white-space: nowrap;
+    width: 82px;
+    height: 78px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
 }
 
 .maoya-avatar {
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% - 5px);
     display: grid;
-    width: 82px;
-    height: 78px;
-    margin-left: -41px;
+    width: 100%;
+    height: 100%;
     place-items: center;
 }
 
@@ -64,6 +46,10 @@
     width: 100%;
     height: 100%;
     filter: drop-shadow(0 3px 2px #153d7340);
+}
+
+.maoya-trigger:hover .maoya-avatar img {
+    filter: drop-shadow(0 4px 4px #153d7360);
 }
 
 .maoya-avatar-fallback {
@@ -79,9 +65,9 @@
     box-sizing: border-box;
     position: absolute;
     right: 0;
-    bottom: calc(100% + 80px);
+    bottom: calc(100% + 10px);
     width: min(260px, calc(100vw - var(--maoya-right) - 62px));
-    max-height: calc(100dvh - var(--maoya-bottom) - 136px);
+    max-height: calc(100dvh - var(--maoya-bottom) - 96px);
     overflow: auto;
     padding: 12px;
     border: 1px solid #dae5f3;
@@ -164,8 +150,12 @@
     outline-offset: -2px;
 }
 
-.maoya.is-walking .maoya-avatar {
+.maoya.is-walking .maoya-trigger {
     pointer-events: none;
+}
+
+.maoya.is-walking .maoya-avatar {
+    pointer-events: auto;
     animation: maoya-stroll 5.4s both;
 }
 
@@ -190,31 +180,15 @@
 
     .maoya-trigger {
         width: 48px;
-        min-width: 48px;
         height: 48px;
-        padding: 4px;
-        border-radius: 16px;
-        background: #fff;
-        border-color: #d5e3f5;
-    }
-
-    .maoya-trigger:hover {
-        background: #eff6ff;
     }
 
     .maoya-avatar {
-        position: static;
-        width: 38px;
-        height: 36px;
-        margin-left: 0;
-    }
-
-    .maoya-trigger .maoya-caption {
-        display: none;
+        width: 44px;
+        height: 42px;
     }
 
     .maoya-panel {
-        bottom: calc(100% + 10px);
         max-height: calc(100dvh - var(--maoya-bottom) - 68px);
     }
 

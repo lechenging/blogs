@@ -7,16 +7,14 @@
     widget.innerHTML = [
         '<button class="maoya-trigger" type="button" aria-label="冒芽站内助手" aria-expanded="false" aria-controls="maoya-panel">',
         '  <span class="maoya-avatar" aria-hidden="true"><img src="/assets/maoya.svg" alt="" width="82" height="78"><span class="maoya-avatar-fallback" hidden>芽</span></span>',
-        '  <span class="maoya-caption">站内助手</span>',
         '</button>',
         '<section class="maoya-panel" id="maoya-panel" aria-labelledby="maoya-title" hidden>',
         '  <div class="maoya-panel-header"><h2 class="maoya-title" id="maoya-title">冒芽</h2>',
         '    <button class="maoya-close" type="button" aria-label="关闭站内助手">×</button></div>',
-        '  <p class="maoya-prompt">想找篇文章，还是去翻翻资源？</p>',
+        '  <p class="maoya-prompt">想找篇文章？</p>',
         '  <div class="maoya-actions">',
         '    <button class="maoya-action maoya-search" type="button" hidden>搜索文章</button>',
         '    <a class="maoya-action maoya-home" href="/" hidden>返回首页</a>',
-        '    <a class="maoya-action maoya-resources" href="/resources">资源目录</a>',
         '  </div>',
         '  <button class="maoya-action maoya-motion" type="button" hidden></button>',
         '</section>'
@@ -30,7 +28,6 @@
     const prompt = widget.querySelector('.maoya-prompt');
     const home = widget.querySelector('.maoya-home');
     const search = widget.querySelector('.maoya-search');
-    const resources = widget.querySelector('.maoya-resources');
     const motion = widget.querySelector('.maoya-motion');
     const searchInput = document.getElementById('search-input');
     const overlay = document.getElementById('image-preview-overlay');
@@ -66,8 +63,7 @@
         const canSearch = isHome && searchInput && searchInput.getClientRects().length > 0;
         search.hidden = !canSearch;
         home.hidden = Boolean(canSearch);
-        resources.hidden = isResources;
-        prompt.textContent = isResources ? '想找篇文章？回首页就能搜。' : '想找篇文章，还是去翻翻资源？';
+        prompt.textContent = canSearch ? '想找篇文章？' : '回首页就能搜索文章。';
     }
 
     function showPanel(open, restoreFocus = false) {
@@ -133,11 +129,11 @@
 
     widget.addEventListener('pointerenter', () => {
         isHovered = true;
-        refreshPatrol();
+        if (!widget.classList.contains('is-walking')) refreshPatrol();
     });
     widget.addEventListener('pointerleave', () => {
         isHovered = false;
-        refreshPatrol();
+        if (!widget.classList.contains('is-walking')) refreshPatrol();
     });
     avatar.addEventListener('animationend', (event) => {
         if (event.target === avatar && event.animationName === 'maoya-stroll') refreshPatrol();

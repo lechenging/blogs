@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>后台管理 - 极简数字花园控制台</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
@@ -15,256 +15,23 @@
     <!-- 现代无衬线字体 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                        display: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif']
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        display: ['Inter', 'Microsoft YaHei', 'sans-serif']
                     }
                 }
             }
         }
     </script>
     <style>
-        :root {
-            --semi-blue: #0064fa;
-            --semi-blue-hover: #0052d9;
-            --semi-blue-light: #e8f3ff;
-            --semi-green: #00a870;
-            --semi-orange: #ff7d00;
-            --semi-red: #f93920;
-            --semi-red-light: #fff2f0;
-            --semi-text-0: #1c1f23;
-            --semi-text-1: #4e5969;
-            --semi-text-2: #86909c;
-            --semi-border: #e5e6eb;
-            --semi-fill: #f7f8fa;
-            --semi-surface: rgba(255, 255, 255, 0.92);
-            --semi-shadow: 0 18px 48px rgba(28, 31, 35, 0.08);
-            --semi-radius: 18px;
-        }
-
-        html,
-        body {
-            height: 100dvh;
-            overflow: hidden;
-            background:
-                radial-gradient(circle at 10% 8%, rgba(0, 100, 250, 0.14), transparent 24rem),
-                radial-gradient(circle at 92% 12%, rgba(0, 168, 112, 0.10), transparent 22rem),
-                linear-gradient(180deg, #f7f8fa 0%, #ffffff 52%, #f7f8fa 100%);
-            color: var(--semi-text-0);
-        }
-
-        .semi-admin-shell {
-            position: relative;
-        }
-
-        .semi-admin-shell::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(28, 31, 35, 0.035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(28, 31, 35, 0.035) 1px, transparent 1px);
-            background-size: 44px 44px;
-            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.74), transparent 76%);
-        }
-
-        .semi-admin-surface {
-            background: var(--semi-surface);
-            border: 1px solid rgba(229, 230, 235, 0.95);
-            border-radius: var(--semi-radius);
-            box-shadow: 0 10px 32px rgba(28, 31, 35, 0.055);
-        }
-
-        .semi-admin-card {
-            background: var(--semi-surface);
-            border: 1px solid rgba(229, 230, 235, 0.95);
-            border-radius: var(--semi-radius);
-            box-shadow: var(--semi-shadow);
-        }
-
-        .semi-admin-sidebar {
-            background: rgba(255, 255, 255, 0.88);
-            border-right: 1px solid rgba(229, 230, 235, 0.9);
-            box-shadow: 12px 0 32px rgba(28, 31, 35, 0.04);
-        }
-
-        .semi-admin-logo {
-            width: 36px;
-            height: 36px;
-            border-radius: 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: #ffffff;
-            box-shadow: 0 10px 22px rgba(0, 100, 250, 0.22);
-            overflow: hidden;
-        }
-
-        .semi-admin-logo img {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        .semi-admin-nav-btn {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            border-radius: 14px;
-            border: 1px solid transparent;
-            color: var(--semi-text-1);
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .semi-admin-nav-btn:hover,
-        .semi-admin-nav-btn.is-active {
-            color: var(--semi-blue);
-            background: var(--semi-blue-light);
-            border-color: rgba(0, 100, 250, 0.22);
-        }
-
-        .semi-admin-nav-btn.is-active {
-            transform: translateX(2px);
-        }
-
-        .semi-admin-input,
-        .semi-admin-select,
-        .semi-admin-textarea {
-            width: 100%;
-            background: #ffffff;
-            border: 1px solid var(--semi-border);
-            border-radius: 12px;
-            color: var(--semi-text-0);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-        }
-
-        .semi-admin-input:hover,
-        .semi-admin-select:hover,
-        .semi-admin-textarea:hover {
-            border-color: #c9cdd4;
-            background: #fbfcff;
-        }
-
-        .semi-admin-input:focus,
-        .semi-admin-select:focus,
-        .semi-admin-textarea:focus {
-            border-color: var(--semi-blue);
-            box-shadow: 0 0 0 3px rgba(0, 100, 250, 0.12);
-            outline: none;
-        }
-
-        .semi-admin-button,
-        .semi-admin-button-secondary,
-        .semi-admin-button-danger {
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-        }
-
-        .semi-admin-button {
-            background: var(--semi-blue);
-            color: #ffffff;
-            box-shadow: 0 10px 24px rgba(0, 100, 250, 0.22);
-        }
-
-        .semi-admin-button:hover {
-            background: var(--semi-blue-hover);
-            transform: translateY(-1px);
-        }
-
-        .semi-admin-button-secondary {
-            background: #ffffff;
-            color: var(--semi-text-1);
-            border: 1px solid var(--semi-border);
-        }
-
-        .semi-admin-button-secondary:hover {
-            color: var(--semi-blue);
-            border-color: rgba(0, 100, 250, 0.28);
-            background: var(--semi-blue-light);
-        }
-
-        .semi-admin-button-danger {
-            background: #ffffff;
-            color: var(--semi-red);
-            border: 1px solid rgba(249, 57, 32, 0.2);
-        }
-
-        .semi-admin-button-danger:hover {
-            background: var(--semi-red-light);
-        }
-
-        .semi-admin-tag {
-            display: inline-flex;
-            align-items: center;
-            border-radius: 999px;
-            background: var(--semi-blue-light);
-            color: var(--semi-blue);
-            padding: 3px 9px;
-            font-size: 10px;
-            font-weight: 800;
-        }
-
-        .semi-admin-tag-success {
-            background: #e8ffea;
-            color: var(--semi-green);
-        }
-
-        .semi-admin-tag-danger {
-            background: var(--semi-red-light);
-            color: var(--semi-red);
-        }
-
-        .semi-admin-section-title {
-            border-bottom: 1px solid var(--semi-border);
-            padding-bottom: 14px;
-        }
-
-        .semi-admin-table thead tr {
-            background: var(--semi-fill);
-            color: var(--semi-text-1);
-        }
-
-        .semi-admin-table tbody tr {
-            transition: background 0.18s ease;
-        }
-
-        .semi-admin-table tbody tr:hover {
-            background: rgba(232, 243, 255, 0.55);
-        }
-
-        .vditor {
-            border-color: var(--semi-border) !important;
-            border-radius: 12px !important;
-            box-shadow: none !important;
-            background-color: #ffffff !important;
-        }
-
-        .vditor-toolbar {
-            border-bottom-color: var(--semi-border) !important;
-            background-color: var(--semi-fill) !important;
-            border-radius: 12px 12px 0 0 !important;
-        }
-
-        .vditor-content {
-            background: #ffffff !important;
-        }
-
         .vditor-reset {
-            font-family: 'Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif' !important;
+            font-family: 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif' !important;
             font-size: 14.5px !important;
             color: var(--semi-text-1) !important;
             line-height: 1.625 !important;
@@ -274,7 +41,7 @@
         .vditor-reset h2, 
         .vditor-reset h3, 
         .vditor-reset h4 {
-            font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important;
+            font-family: 'Inter', 'Microsoft YaHei', sans-serif !important;
             color: var(--semi-text-0) !important;
             font-weight: 700 !important;
             margin-top: 1.5em !important;
@@ -322,6 +89,7 @@
             border-radius: 0 !important;
         }
     </style>
+    <link rel="stylesheet" href="/assets/neu.css">
 </head>
 
 <body class="semi-admin-shell text-slate-800 font-sans flex antialiased h-[100dvh]">
@@ -334,17 +102,17 @@
                     <img src="./assets/logo.svg" alt="miai.de5.net 标识">
                 </div>
                 <h2 class="text-xl font-display font-bold tracking-tight text-slate-900">管理后台</h2>
-                <p class="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">请输入 D1 数据库中初始化的管理密码，进入 Semi 风格控制台。</p>
+                <p class="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">输入管理密码，登录博客控制台。</p>
             </div>
-            <div class="space-y-4">
-                <input type="password" id="admin-pass"
+            <form class="space-y-4" onsubmit="event.preventDefault(); verifyAndLogin()">
+                <input type="password" id="admin-pass" aria-label="管理密码" autocomplete="current-password"
                     class="semi-admin-input px-4 py-3 text-center text-sm placeholder-slate-400"
                     placeholder="输入管理密码">
-                <button onclick="verifyAndLogin()"
+                <button type="submit"
                     class="w-full semi-admin-button py-3 tracking-wider uppercase">
                     确认登录
                 </button>
-            </div>
+            </form>
         </div>
     </div>
 
@@ -365,26 +133,26 @@
                     </div>
                     <a href="./" target="_blank"
                         class="w-full flex items-center justify-center space-x-2 px-3 py-2.5 semi-admin-button-secondary text-[10px] uppercase tracking-wider">
-                        <span>打开网站主页 ➔</span>
+                        <span>打开网站主页 ↗</span>
                     </a>
                 </div>
 
                 <nav class="space-y-1">
                     <button id="menu-btn-posts" onclick="switchTab('panel-posts')"
                         class="semi-admin-nav-btn is-active">
-                        <span>📂</span> <span class="tracking-wide">文章列表管理</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 14h5"/></svg> <span class="tracking-wide">文章列表管理</span>
                     </button>
                     <button id="menu-btn-editor" onclick="switchTab('panel-editor')"
                         class="semi-admin-nav-btn">
-                        <span>✍️</span> <span class="tracking-wide">撰写新教程</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4"/></svg> <span class="tracking-wide">撰写新教程</span>
                     </button>
                     <button id="menu-btn-comments" onclick="switchTab('panel-comments')"
                         class="semi-admin-nav-btn">
-                        <span>💬</span> <span class="tracking-wide">评论审核</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4ZM8 9h8M8 13h4"/></svg> <span class="tracking-wide">评论审核</span>
                     </button>
                     <button id="menu-btn-config" onclick="switchTab('panel-config')"
                         class="semi-admin-nav-btn">
-                        <span>⚙️</span> <span class="tracking-wide">站点配置</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M8 4v6h4V4ZM3 17h10m4 0h4m-8-3v6h4v-6Z"/></svg> <span class="tracking-wide">站点配置</span>
                     </button>
                 </nav>
             </div>
@@ -406,7 +174,7 @@
         <main class="flex-grow flex flex-col overflow-hidden h-full">
             <!-- Mobile Navigation header -->
             <div class="flex items-center justify-between bg-white border-b border-slate-100 p-4 md:hidden shrink-0 w-full">
-                <button onclick="toggleMobileSidebar()" class="text-slate-500 hover:text-slate-900 p-1 focus:outline-none">
+                <button aria-label="打开导航" onclick="toggleMobileSidebar()" class="text-slate-500 hover:text-slate-900 p-1 focus:outline-none">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                         xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -414,7 +182,7 @@
                     </svg>
                 </button>
                 <span id="mobile-brand-title" class="text-xs font-display font-bold tracking-wide text-slate-900 uppercase">控制台</span>
-                <div class="w-8 h-8 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-xs">👤</div>
+                <div class="w-8 h-8 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-xs"><img src="/assets/logo.svg" alt="" width="26" height="26"></div>
             </div>
 
             <!-- Workspace Panels Container -->
@@ -425,29 +193,29 @@
                     <div id="panel-posts" class="admin-panel-content space-y-6">
                         <div class="semi-admin-section-title">
                             <h2 class="text-xl font-display font-extrabold text-slate-900 tracking-tight">文章列表管理</h2>
-                            <p class="text-xs text-slate-500 mt-1">管理、修改、下架或彻底销毁已发布的教程和文章记录。</p>
+                            <p class="text-xs text-slate-500 mt-1">查找、编辑或管理文章的发布状态。</p>
                         </div>
 
                         <!-- Filters box -->
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 semi-admin-surface p-5">
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">🔍 标题检索</label>
+                                <label for="admin-filter-q" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">标题搜索</label>
                                 <input type="text" id="admin-filter-q" oninput="filterAdminTable()"
                                     class="semi-admin-input px-3 py-1.5 text-xs placeholder-slate-400"
                                     placeholder="检索标题关键词...">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">📂 筛选大系列</label>
+                                <label for="admin-filter-series" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">系列</label>
                                 <select id="admin-filter-series" onchange="filterAdminTable()"
                                     class="semi-admin-select px-3 py-1.5 text-xs"></select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">🏷️ 筛选子分类</label>
+                                <label for="admin-filter-category" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">分类</label>
                                 <select id="admin-filter-category" onchange="filterAdminTable()"
                                     class="semi-admin-select px-3 py-1.5 text-xs"></select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">🔒 发布状态</label>
+                                <label for="admin-filter-status" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">发布状态</label>
                                 <select id="admin-filter-status" onchange="filterAdminTable()"
                                     class="semi-admin-select px-3 py-1.5 text-xs">
                                     <option value="">全部状态</option>
@@ -464,8 +232,8 @@
                                     <thead>
                                         <tr class="bg-slate-50 border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-600">
                                             <th class="px-6 py-4">文章标题</th>
-                                            <th class="px-6 py-4">所属系列 ➔ 分类</th>
-                                            <th class="px-6 py-4">权重 ➔ 浏览 ➔ 状态</th>
+                                            <th class="px-6 py-4">所属系列 / 分类</th>
+                                            <th class="px-6 py-4">权重 / 浏览 / 状态</th>
                                             <th class="px-6 py-4 text-right">操作</th>
                                         </tr>
                                     </thead>
@@ -654,7 +422,7 @@
                                     class="semi-admin-textarea p-4 text-xs font-mono"
                                     placeholder="订阅转换, https://sub.blogs.nyc.mn&#10;IP查询, https://ip.blogs.nyc.mn"></textarea>
                                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-[10px] text-slate-500 uppercase tracking-wider leading-relaxed mt-1">
-                                    <span class="font-bold text-slate-600">💡 书写说明：</span>每一行代表一个链接，请使用 <strong class="text-slate-700">英文半角逗号</strong> <code class="bg-white px-1 py-0.5 rounded border border-slate-100">,</code> 隔开名称和链接。
+                                    <span class="font-bold text-slate-600">书写说明：</span>每一行代表一个链接，请使用 <strong class="text-slate-700">英文半角逗号</strong> <code class="bg-white px-1 py-0.5 rounded border border-slate-100">,</code> 隔开名称和链接。
                                 </div>
                             </div>
 
@@ -715,7 +483,7 @@
         window.addEventListener('resize', () => {
             const viewport = document.querySelector('meta[name="viewport"]');
             if (viewport) {
-                viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0');
+                viewport.setAttribute('content', 'width=device-width, initial-scale=1.0');
             }
         });
 
@@ -1207,7 +975,7 @@
                         <td class="px-6 py-4 font-semibold text-slate-900 text-xs">${post.title}</td>
                         <td class="px-6 py-4">
                             <span class="semi-admin-tag">
-                                ${post.series || '默认'} ➔ ${post.category || '未分类'}
+                                ${post.series || '默认'} / ${post.category || '未分类'}
                             </span>
                         </td>
                         <td class="px-6 py-4 text-[10px] font-semibold text-slate-500 font-sans">

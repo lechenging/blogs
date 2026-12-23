@@ -6,7 +6,7 @@ const output = new URL('./public/', import.meta.url);
 const files = [
     'index.html', 'admin.html', 'resources/index.html', 'resources.md',
     'assets/favicon.svg', 'assets/logo.svg', 'assets/maoya.css',
-    'assets/maoya.js', 'assets/maoya.svg'
+    'assets/maoya.js', 'assets/maoya.svg', 'assets/neu.css'
 ];
 
 // Never publish the repo root, build artifacts or local settings.

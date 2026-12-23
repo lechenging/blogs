@@ -32,7 +32,7 @@ try {
         return response.headers.get('Content-Type')?.includes('application/json') ? JSON.parse(text) : text;
     }
 
-    for (const path of ['/', '/admin', '/resources/', '/assets/maoya.js', '/assets/maoya.svg']) {
+    for (const path of ['/', '/admin', '/resources/', '/assets/maoya.js', '/assets/maoya.svg', '/assets/neu.css']) {
         assert.ok((await request(path)).length > 0, path);
     }
     await request('/Cargo.toml', undefined, false, 404);

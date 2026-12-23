@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pages:build": "node stage.mjs && wasm-pack build --target web --out-dir pkg --out-name blog --release && node pages.mjs",
     "preview:build": "node stage.mjs && wrangler deploy --dry-run --outdir target/preview",
     "test:local": "node tests/local.mjs"
   },

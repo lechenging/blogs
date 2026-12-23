@@ -35,7 +35,20 @@ R2 和 GitHub 为模拟服务。test:local 通过 Wrangler 在本机启动隔离
 用 HTTP 请求验证静态资源、登录、图片上传、文章、评论及清理。GitHub Actions 对 rust 分支执行相同验证，不携带部署凭据。
 还需在真实 Workers 预览验证 D1/R2 行为、CPU 时间与压缩体积，不能以模拟测试替代。
 
-## 隔离预览
+## 覆盖现有 Cloudflare Pages 项目
+
+在本目录执行 `npm ci` 和 `npm run pages:build`。生产发布目录是 `target/pages`，
+其中的 `_worker.js/index.js` 加载 Rust WASM，`_routes.json` 只让 /api/* 进入 Worker。
+仅上传该目录，不上传仓库根目录，不执行指向预览配置的 `wrangler deploy`。
+
+1. 登录 Wrangler，确认正式域名对应的现有 Pages 项目、生产分支、生产环境 DB 和 MY_BUCKET 绑定。
+   记录当前成功的生产部署 ID。沿用已有环境变量，不对生产库执行 schema.sql。
+2. 在 rust-worker 目录运行 `npx wrangler pages deploy target/pages --project-name <现有项目名> --branch <生产分支>`。
+   发布后检查正式域名的首页、后台、文章、资源页和只读接口，不写入测试数据。
+3. 如果验证失败，在 Pages 的 Deployments 中回滚到之前记录的生产版本。代码回滚不会还原数据。
+   如果项目关联 Git，原生产分支的自动部署仍可能覆盖手工发布版本，后续需同步构建设置。
+
+## 可选：隔离预览
 
 1. 在本目录复制 wrangler.toml 为 wrangler.local.toml。默认 D1 ID 是占位符，
    正式预览务必替换为**测试** D1 和 R2 的名称、ID，使用独立 Worker 名称。不要绑定生产库或正式域名。

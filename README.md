@@ -1,6 +1,9 @@
-# 个人博客系统（无服务器零费用）
+# 个人博客系统（Cloudflare Pages + Rust）
 
-这是一个部署在 Cloudflare Pages 上的无构建博客系统，前台和后台均为单文件静态页面，数据由 Cloudflare D1 与 R2 驱动。当前界面已按 Semi Design 风格重构，并内置站点 Logo、后台管理、Markdown 编辑、图片上传、文章分类、系列导航和阅读量统计。
+当前 `rust` 分支使用 Cloudflare Pages 托管静态页面，`/api/*` 由编译为 WebAssembly 的 Rust Worker 处理。文章元数据保存在 D1，正文和图片存放在 R2。
+
+- 想看冒芽坐在时钟上晃腿？打开首页，选择「自由活动」，把冒芽拖到钟面上松手。[查看冒芽使用与排查指南](docs/maoya.md)
+- 已有站点只需更新版本？直接看 [Pages 自动构建、验证与回滚](rust-worker/README.md)，无需重新初始化数据库。
 
 线上版本：<https://miai.de5.net>
 
@@ -14,7 +17,8 @@
 - 后台管理：登录、文章列表筛选、发布文章、编辑文章、删除文章、站点配置、修改密码。
 - 媒体存储：正文 Markdown 与图片资源存放在 Cloudflare R2。
 - 数据索引：文章元数据、配置项、阅读量存放在 Cloudflare D1。
-- 视觉系统：前后台采用 Semi Design 风格的蓝绿配色、卡片、按钮、标签和控制台布局。
+- 视觉系统：拟物风格的卡片、按钮和首页时钟，样式集中在 `assets/neu.css`。
+- 站内助手：[冒芽](docs/maoya.md) 支持鼠标与触屏拖动、时钟停靠、阅读陪伴和三种活动模式。
 - Logo 资源：`assets/logo.svg` 与 `assets/favicon.svg`。
 
 ## 项目结构
@@ -26,10 +30,17 @@
 ├── resources.md               # 网盘链接资源目录内容
 ├── resources/
 │   └── index.html             # 资源目录独立页面
+├── build.sh                   # Pages 构建、测试和产物检查
+├── rust-worker/               # Rust API、静态资源清单和打包脚本
+├── docs/maoya.md              # 冒芽操作、排查和验收
 ├── assets/
+│   ├── neu.css                # 拟物主题与响应式布局
+│   ├── maoya.js               # 冒芽交互与移动逻辑
+│   ├── maoya.css              # 助手面板与动效
+│   ├── maoya.svg              # 角色、表情与姿势
 │   ├── logo.svg               # 站点 Logo
 │   └── favicon.svg            # 浏览器图标
-├── functions/
+├── functions/                 # 旧版 API，保留用于兼容性测试
 │   └── api/
 │       ├── auth.js            # 登录与改密
 │       ├── config.js          # 站点配置读写
@@ -43,7 +54,7 @@
 
 ## 技术栈
 
-- Cloudflare Pages：静态页面托管与 Functions 运行环境。
+- Cloudflare Pages：静态页面托管与 Rust Worker 运行环境。
 - Cloudflare D1：保存文章元数据、站点配置、后台密码、阅读量。
 - Cloudflare R2：保存 Markdown 正文和图片资源。
 - Tailwind CSS CDN：页面样式基础能力。
@@ -96,7 +107,6 @@ CREATE TABLE IF NOT EXISTS config (
 写入默认配置：
 
 ```sql
-INSERT OR IGNORE INTO config (key, value) VALUES ('admin_password', 'admin123');
 INSERT OR IGNORE INTO config (key, value) VALUES ('site_title', 'miai.de5.net');
 INSERT OR IGNORE INTO config (key, value) VALUES ('site_subtitle', 'AI，让思考发声！');
 INSERT OR IGNORE INTO config (key, value) VALUES ('site_categories', '["技术","教程","随笔","思考"]');
@@ -128,7 +138,7 @@ ON comments (post_id, status, created_at);
 
 说明：
 
-- `admin_password` 是后台初始密码，部署后请尽快在后台修改。
+- 新站请在 Pages 生产环境设置独立的 `ADMIN_PASSWORD` 密钥，首次登录后在后台改密。已有站点保留原有配置。
 - `site_r2_domain` 请替换为你的 R2 公开访问域名，必须包含 `https://`，结尾不要带 `/`。
 - `site_categories` 和 `site_series` 是 JSON 字符串，后台也可以后续在线修改。
 
@@ -162,11 +172,11 @@ ON comments (post_id, status, created_at);
 1. 进入 Cloudflare 控制台。
 2. 打开 `Workers & Pages`。
 3. 选择 `Pages`，连接 GitHub 仓库。
-4. 构建配置保持为空：
-   - 构建命令：留空
-   - 输出目录：留空
-   - 框架预设：无
-5. 保存并部署。
+4. 生产分支选择 `rust`，开启自动部署。框架预设选「无」，根目录留空（仓库根目录）。
+5. 构建命令填 `bash build.sh`，输出目录填 `rust-worker/target/pages`，构建变量设为 `NODE_VERSION=22.22.0`。
+6. 保存设置。确认生产环境绑定后，检查 Pages 部署记录中的提交和构建结果。不要将仓库根目录作为发布目录。
+
+仅在本地提交不会触发部署。推送到已关联的生产分支后，Pages 的 Git 集成负责构建和发布；GitHub Actions 只做验证。详见 [Rust 部署说明](rust-worker/README.md)。
 
 ### 5. 绑定 D1 与 R2
 
@@ -189,7 +199,7 @@ R2_PUBLIC_DOMAIN=https://你的R2公开域名
 
 说明：
 
-- `ADMIN_PASSWORD` 仅作为 D1 配置读取失败时的备用密码。
+- 普通登录仅在 D1 查询成功且未配置有效的 `admin_password` 时回退到 `ADMIN_PASSWORD`。D1 查询失败时请检查绑定和表结构。
 - 正常情况下后台密码读取 D1 的 `admin_password`。
 
 ## 后台使用
@@ -200,11 +210,7 @@ R2_PUBLIC_DOMAIN=https://你的R2公开域名
 https://你的博客域名/admin.html
 ```
 
-首次登录：
-
-```text
-admin123
-```
+首次登录使用部署时设置的 `ADMIN_PASSWORD`。如果 D1 已配置 `admin_password`，请使用库中对应的密码。
 
 后台能力：
 
@@ -312,7 +318,7 @@ assets/favicon.svg
 检查项：
 
 - D1 `config` 表中是否存在 `admin_password`。
-- Pages Functions 是否绑定了 `DB`。
+- Pages 项目是否绑定了 `DB`。
 - 如果 D1 异常，是否配置了备用环境变量 `ADMIN_PASSWORD`。
 
 ### 修改配置后前台没变化
@@ -321,4 +327,4 @@ assets/favicon.svg
 
 - 配置是否保存成功。
 - 浏览器缓存是否刷新。
-- Cloudflare Pages Functions 是否正常访问 D1。
+- Rust Worker 是否正常访问 D1。

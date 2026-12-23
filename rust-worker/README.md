@@ -29,6 +29,12 @@ GitHub Actions 是独立的验证任务；生产发布由 Cloudflare Pages 的 G
 - `stage.mjs` 重新生成 **仅含前端白名单** 的 public 目录。不要在此目录手工存文件。
   文章正文和图片仍由前端从 R2 公开域名读取。新增本站静态文件时同步更新白名单。
 
+### 前台静态资源与冒芽
+
+首页与文章页共用 `index.html`，独立资源页使用 `resources/index.html`。两个入口都加载 `assets/maoya.js`、`assets/maoya.css`、`assets/maoya.svg` 和 `assets/neu.css`。这些文件已经列入 [stage.mjs](stage.mjs)。修改源文件后重新构建，不要直接编辑 `public/` 或 `target/pages/`。
+
+仅更新冒芽无需新增 Worker 路由、数据库表或存储绑定。构建成功后，按 [冒芽验收清单](../docs/maoya.md#验收清单) 在预览站检查动效；接口测试不验证浏览器动画。
+
 ## 验证（在 rust-worker 目录执行）
 
 需要 Node.js 22.22+ 和 Rust stable。首次构建需要网络。npm ci 安装锁定版本的 wasm-pack 和 Wrangler。

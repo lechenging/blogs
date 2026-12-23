@@ -1,0 +1,230 @@
+.maoya {
+    --maoya-bottom: max(24px, env(safe-area-inset-bottom));
+    --maoya-right: max(24px, env(safe-area-inset-right));
+    --maoya-blue: #194bcc;
+    --maoya-ink: #172f53;
+    position: fixed;
+    z-index: 55;
+    right: var(--maoya-right);
+    bottom: var(--maoya-bottom);
+    line-height: 1.45;
+}
+
+.maoya[data-maoya-with-back-top] {
+    right: calc(var(--maoya-right) + 50px);
+}
+
+.maoya[hidden],
+.maoya [hidden] {
+    display: none !important;
+}
+
+.maoya button {
+    cursor: pointer;
+    font: inherit;
+}
+
+.maoya-trigger {
+    position: relative;
+    display: grid;
+    min-height: 44px;
+    min-width: 128px;
+    padding: 0 16px;
+    place-items: center;
+    border: 1px solid #fff;
+    border-radius: 24px;
+    background: var(--maoya-blue);
+    box-shadow: 0 3px 12px #18376335;
+    color: #fff;
+}
+
+.maoya-trigger:hover {
+    background: #1340b2;
+}
+
+.maoya-caption {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.maoya-avatar {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 5px);
+    display: grid;
+    width: 82px;
+    height: 78px;
+    margin-left: -41px;
+    place-items: center;
+}
+
+.maoya-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 3px 2px #153d7340);
+}
+
+.maoya-avatar-fallback {
+    padding: 4px 8px;
+    border-radius: 12px;
+    background: #e8f7ff;
+    color: var(--maoya-ink);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.maoya-panel {
+    box-sizing: border-box;
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 80px);
+    width: min(260px, calc(100vw - var(--maoya-right) - 62px));
+    max-height: calc(100dvh - var(--maoya-bottom) - 136px);
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid #dae5f3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 8px 28px #18376326;
+    color: var(--maoya-ink);
+}
+
+.maoya-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.maoya-title {
+    margin: 0 0 0 4px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.maoya-prompt {
+    margin: 0 4px 8px;
+    font-size: 13px;
+    color: #48627f;
+}
+
+.maoya .maoya-close {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #385270;
+    font-size: 22px;
+}
+
+.maoya-actions {
+    display: grid;
+    gap: 4px;
+}
+
+.maoya .maoya-action {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    width: 100%;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: #edf5ff;
+    color: #19489c;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: none;
+}
+
+.maoya .maoya-motion {
+    margin-top: 6px;
+    background: transparent;
+    color: #48627f;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.maoya button.maoya-close:hover,
+.maoya .maoya-action:hover {
+    background: #e0edff;
+}
+
+.maoya :is(button, a):focus-visible {
+    outline: 2px solid #174ec9;
+    outline-offset: 2px;
+}
+
+.maoya-panel :is(button, a):focus-visible {
+    outline-offset: -2px;
+}
+
+.maoya.is-walking .maoya-avatar {
+    pointer-events: none;
+    animation: maoya-stroll 5.4s both;
+}
+
+.maoya.is-walking .maoya-avatar img {
+    animation: maoya-steps 0.42s 12;
+}
+
+@keyframes maoya-stroll {
+    0%, 6%, 100% { transform: translateX(0); }
+    44%, 56% { transform: translateX(var(--maoya-distance, -120px)); }
+}
+
+@keyframes maoya-steps {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-3px) rotate(3deg); }
+}
+
+@media (max-width: 767px), (max-height: 460px), (hover: none), (pointer: coarse) {
+    .maoya {
+        --maoya-right: max(16px, env(safe-area-inset-right));
+    }
+
+    .maoya-trigger {
+        width: 48px;
+        min-width: 48px;
+        height: 48px;
+        padding: 4px;
+        border-radius: 16px;
+        background: #fff;
+        border-color: #d5e3f5;
+    }
+
+    .maoya-trigger:hover {
+        background: #eff6ff;
+    }
+
+    .maoya-avatar {
+        position: static;
+        width: 38px;
+        height: 36px;
+        margin-left: 0;
+    }
+
+    .maoya-trigger .maoya-caption {
+        display: none;
+    }
+
+    .maoya-panel {
+        bottom: calc(100% + 10px);
+        max-height: calc(100dvh - var(--maoya-bottom) - 68px);
+    }
+
+    .maoya.is-walking :is(.maoya-avatar, .maoya-avatar img) {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maoya.is-walking :is(.maoya-avatar, .maoya-avatar img) {
+        animation: none;
+    }
+}

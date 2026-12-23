@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="660" viewBox="0 0 1120 660" role="img" aria-labelledby="title desc">
+<title id="title">冒芽：博客宠物概念图</title><desc id="desc">蓝色 A 形小宠物头顶绿色嫩叶。左侧展示它蹲在助手按钮上，右侧展示探头和迈步。</desc>
+<defs>
+  <linearGradient id="paper" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#eef5fc"/></linearGradient>
+  <linearGradient id="blue" x1="0%" y1="0%" x2="85%" y2="100%"><stop stop-color="#41a7ff"/><stop offset=".5" stop-color="#2377f3"/><stop offset="1" stop-color="#1551d7"/></linearGradient>
+  <linearGradient id="leaf" x1="0%" y1="0%" x2="70%" y2="100%"><stop stop-color="#95ed96"/><stop offset="1" stop-color="#1ac993"/></linearGradient>
+  <linearGradient id="button" x2="0" y2="1"><stop stop-color="#245ee1"/><stop offset="1" stop-color="#1b4bcc"/></linearGradient>
+  <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#b3c9eb" opacity=".55"/></pattern>
+  <g id="sprout">
+    <path d="M105 51C103 34 94 24 77 18" fill="none" stroke="#1aa77b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M102 31C92 10 74 4 55 12C62 31 81 41 102 31Z" fill="url(#leaf)" stroke="#159d78" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M65 17Q85 20 98 30" fill="none" stroke="#e6ffe8" opacity=".72" stroke-width="2" stroke-linecap="round"/>
+    <path d="M107 30Q113 20 122 17" fill="none" stroke="#26b88d" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="125" cy="15" r="5.2" fill="#61dda0" stroke="#e9fff4" stroke-width="1.8"/>
+  </g>
+  <g id="body">
+    <path fill="url(#blue)" stroke="#184daf" stroke-width="2.5" stroke-linejoin="round" fill-rule="evenodd" d="M76 54C86 36 114 34 126 52L181 126C198 149 188 171 162 171H139C129 171 124 166 120 158L107 137Q102 128 96 137L83 159Q76 171 62 171H38C13 171 7 150 20 129Z"/>
+    <path d="M27 125L80 57Q88 46 100 46" fill="none" stroke="#c0e4ff" opacity=".6" stroke-width="3.1" stroke-linecap="round"/>
+    <path d="M31 158Q43 165 58 164M147 164H161Q177 164 181 151" fill="none" stroke="#133c9e" opacity=".32" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="55" cy="121" rx="8" ry="4" fill="#8dd9ff" opacity=".7"/><ellipse cx="147" cy="121" rx="8" ry="4" fill="#8dd9ff" opacity=".7"/>
+  </g>
+  <g id="eyes">
+    <ellipse cx="78" cy="101" rx="16.5" ry="19.5" fill="#f8fdff"/>
+    <ellipse cx="120" cy="101" rx="16.5" ry="19.5" fill="#f8fdff"/>
+  </g>
+  <g id="pupil"><ellipse rx="7.9" ry="9.5" fill="#132e58"/><circle cx="2.4" cy="-3.1" r="2.3" fill="#fff"/></g>
+</defs>
+<rect width="1120" height="660" fill="url(#paper)"/>
+<g font-family="Microsoft YaHei UI, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <circle cx="57" cy="48" r="5" fill="#25ba8d"/>
+  <text x="73" y="53" font-size="13" fill="#3e5876" letter-spacing="1.5" font-weight="700">MIAI.DE5.NET / 博客宠物概念</text>
+  <text x="48" y="117" font-size="58" font-weight="800" fill="#172f53">冒芽</text>
+  <text x="51" y="151" font-size="18" fill="#46617f">一颗会在博客底部溜达的数字小芽</text>
+  <rect x="920" y="45" width="151" height="31" rx="15.5" fill="#e4f7f0"/>
+  <text x="995.5" y="66" fill="#126b56" text-anchor="middle" font-size="13" font-weight="700">角色设计 · V1</text>
+
+  <rect x="48" y="184" width="595" height="419" rx="31" fill="#e3edff" stroke="#d0e2fa"/>
+  <rect x="48" y="184" width="595" height="419" rx="31" fill="url(#dots)"/>
+  <circle cx="345" cy="397" r="169" fill="#edf4ff" opacity=".85"/>
+  <path d="M241 276a145 145 0 0 1 207 0M474 476a145 145 0 0 1-102 65" fill="none" stroke="#c6ddff" stroke-width="1.7" stroke-dasharray="3 7" stroke-linecap="round"/>
+  <text x="75" y="217" fill="#335679" font-size="14" font-weight="700">01  /  默认形态</text>
+  <path d="M171 343v22m-11-11h22M513 378v18m-9-9h18" stroke="#69a1fa" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="204" cy="443" r="4.5" fill="#57c9aa"/><circle cx="480" cy="288" r="3.3" fill="#51caa6"/>
+  <ellipse cx="346" cy="510" rx="123" ry="18" fill="#1c4d9b" opacity=".09"/>
+  <g transform="translate(193 231) scale(1.52)">
+    <path d="M51 162v14q-3 8-14 8q-10 0-10-5q0-6 11-9l3-9M153 162v14q3 8 14 8q10 0 10-5q0-6-11-9l-3-9" fill="#172f56"/>
+    <use href="#sprout"/><use href="#body"/><use href="#eyes"/>
+    <use href="#pupil" x="81" y="103"/><use href="#pupil" x="123" y="103"/>
+  </g>
+  <rect x="251" y="507" width="190" height="53" rx="26.5" fill="#203d81" opacity=".12" transform="translate(0 5)"/>
+  <rect x="251" y="507" width="190" height="53" rx="26.5" fill="url(#button)" stroke="#1749b7"/>
+  <path d="M286 526h15a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-8l-5 4v-4h-2a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z" fill="none" stroke="#e2efff" stroke-width="1.75" stroke-linejoin="round"/>
+  <path d="M287 532h12" stroke="#e2efff" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="319" y="541" font-size="18" font-weight="700" fill="white">站内助手</text>
+
+  <rect x="669" y="184" width="403" height="200" rx="27" fill="#fff" stroke="#dce7f5"/>
+  <text x="694" y="217" font-size="14" font-weight="700" fill="#335679">02  /  探头</text>
+  <text x="694" y="344" font-size="16" font-weight="700" fill="#203b60">先瞅一眼</text>
+  <circle cx="934" cy="286" r="81" fill="#eff9f5"/>
+  <ellipse cx="934" cy="355" rx="71" ry="8" fill="#193451" opacity=".09"/>
+  <g transform="translate(859 211) scale(.79) rotate(9 104 150)">
+    <path d="M51 161v15q-5 9-16 7q-9-2-7-7q2-6 13-7l2-8m109 0v16q3 7 13 7q10 0 10-5q0-5-12-9l-3-9" fill="#172f56"/>
+    <use href="#sprout"/><use href="#body"/><use href="#eyes"/>
+    <use href="#pupil" x="86" y="100"/><use href="#pupil" x="128" y="100"/>
+  </g>
+  <path d="M1011 237l12-8m-8 19 15-2" fill="none" stroke="#30b58c" stroke-width="2.5" stroke-linecap="round"/>
+
+  <rect x="669" y="400" width="403" height="203" rx="27" fill="#fff" stroke="#dce7f5"/>
+  <text x="694" y="433" font-size="14" font-weight="700" fill="#335679">03  /  巡游</text>
+  <text x="694" y="562" font-size="16" font-weight="700" fill="#203b60">迈出第一步</text>
+  <circle cx="934" cy="502" r="81" fill="#edf4ff"/>
+  <path d="M850 512h-22m20 13h-13m18 13h-25" stroke="#92b7ec" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="943" cy="575" rx="75" ry="8" fill="#193451" opacity=".09"/>
+  <g transform="translate(868 429) scale(.79) rotate(-6 104 155)">
+    <path d="M45 160l-7 15q-10 1-15 8q-3 5 6 7q12 3 22-7l9-19M151 161l17 13q8-3 17 2q6 4 1 9q-8 6-20 3l-24-17" fill="#172f56"/>
+    <use href="#sprout" transform="rotate(-10 104 47)"/><use href="#body"/><use href="#eyes"/>
+    <use href="#pupil" x="85" y="104"/><use href="#pupil" x="127" y="104"/>
+  </g>
+  <path d="M1010 536q9 3 13 9m-8-18q10 2 16 7" fill="none" stroke="#7da8e8" stroke-width="2" stroke-linecap="round"/>
+
+  <text x="50" y="638" fill="#4d6788" font-size="13">形象来源：站点 Logo 的 A 字轮廓、AI 节点与数字花园嫩芽</text>
+</g>
+</svg>

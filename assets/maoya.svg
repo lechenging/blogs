@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 204 192">
+  <defs>
+    <linearGradient id="body" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#41a7ff"/>
+      <stop offset=".55" stop-color="#2377f3"/>
+      <stop offset="1" stop-color="#1551d7"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".7" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#95ed96"/>
+      <stop offset="1" stop-color="#1ac993"/>
+    </linearGradient>
+  </defs>
+  <path fill="#172f56" d="M51 162v14q-3 8-14 8t-10-5q0-6 11-9l3-9m112 1v14q3 8 14 8t10-5q0-6-11-9l-3-9"/>
+  <path d="M105 51C103 34 94 24 77 18" fill="none" stroke="#1aa77b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M102 31C92 10 74 4 55 12C62 31 81 41 102 31Z" fill="url(#leaf)" stroke="#159d78" stroke-width="2.4"/>
+  <path d="M65 17Q85 20 98 30" fill="none" stroke="#e6ffe8" opacity=".72" stroke-width="2" stroke-linecap="round"/>
+  <path d="M107 30Q113 20 122 17" fill="none" stroke="#26b88d" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="125" cy="15" r="5.2" fill="#61dda0" stroke="#e9fff4" stroke-width="1.8"/>
+  <path fill="url(#body)" stroke="#184daf" stroke-width="2.5" stroke-linejoin="round" d="M76 54C86 36 114 34 126 52L181 126C198 149 188 171 162 171H139C129 171 124 166 120 158L107 137Q102 128 96 137L83 159Q76 171 62 171H38C13 171 7 150 20 129Z"/>
+  <path d="M27 125L80 57Q88 46 100 46" fill="none" stroke="#c0e4ff" opacity=".6" stroke-width="3.1" stroke-linecap="round"/>
+  <path d="M31 158Q43 165 58 164m89 0h14q16 0 20-13" fill="none" stroke="#133c9e" opacity=".32" stroke-width="2.5" stroke-linecap="round"/>
+  <g fill="#8dd9ff" opacity=".7">
+    <ellipse cx="55" cy="121" rx="8" ry="4"/>
+    <ellipse cx="147" cy="121" rx="8" ry="4"/>
+  </g>
+  <g fill="#f8fdff">
+    <ellipse cx="78" cy="101" rx="16.5" ry="19.5"/>
+    <ellipse cx="120" cy="101" rx="16.5" ry="19.5"/>
+  </g>
+  <g fill="#132e58">
+    <ellipse cx="81" cy="103" rx="7.9" ry="9.5"/>
+    <ellipse cx="123" cy="103" rx="7.9" ry="9.5"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="83.4" cy="99.9" r="2.3"/>
+    <circle cx="125.4" cy="99.9" r="2.3"/>
+  </g>
+</svg>

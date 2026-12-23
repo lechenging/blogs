@@ -1064,6 +1064,7 @@
                 button.addEventListener('click', () => {
                     const code = codeEl ? codeEl.innerText : preElement.innerText;
                     navigator.clipboard.writeText(code).then(() => {
+                        document.dispatchEvent(new Event('maoya:copied'));
                         button.innerText = 'COPIED';
                         setTimeout(() => button.innerText = 'COPY', 2000);
                     });

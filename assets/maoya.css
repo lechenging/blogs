@@ -47,7 +47,7 @@
     cursor: grabbing;
 }
 
-.maoya .maoya-trigger.is-dragging .maoya-avatar img {
+.maoya .maoya-trigger.is-dragging .maoya-avatar :is(img, .maoya-art) {
     filter: drop-shadow(0 8px 5px #153d734d);
 }
 
@@ -58,14 +58,14 @@
     place-items: center;
 }
 
-.maoya-avatar img {
+.maoya-avatar :is(img, .maoya-art) {
     display: block;
     width: 100%;
     height: 100%;
     filter: drop-shadow(0 3px 2px #153d7340);
 }
 
-.maoya-trigger:hover .maoya-avatar img {
+.maoya-trigger:hover .maoya-avatar :is(img, .maoya-art) {
     filter: drop-shadow(0 4px 4px #153d7360);
 }
 
@@ -172,7 +172,7 @@
     pointer-events: none;
     transform: scaleX(var(--facing, 1));
 }
-.maoya[data-pose="fly"] .maoya-avatar img {
+.maoya[data-pose="fly"] .maoya-avatar :is(img, .maoya-art) {
     animation: maoya-glide .9s ease-in-out infinite alternate;
 }
 .maoya[data-pose="fly"] .maoya-avatar::before,
@@ -234,7 +234,25 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .maoya[data-pose] .maoya-avatar img,
+    .maoya[data-pose] .maoya-avatar :is(img, .maoya-art),
     .maoya[data-pose] .maoya-avatar::before,
     .maoya[data-pose] .maoya-avatar::after { animation: none; }
+}
+
+.maoya .maoya-motion {
+    cursor: pointer;
+    display: block;
+    border: 1px solid var(--quiet, #48627f);
+}
+.maoya[data-pose="drag"] .maoya-avatar {
+    transform: rotate(var(--tilt, 0deg)) scaleX(var(--facing, 1));
+}
+.maoya[data-pose="fly"].maoya-flip .maoya-avatar {
+    animation: maoya-flip .85s .55s ease-in-out;
+}
+@keyframes maoya-flip {
+    to { transform: scaleX(var(--facing, 1)) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .maoya[data-pose] .maoya-avatar { animation: none !important; transform: none; }
 }

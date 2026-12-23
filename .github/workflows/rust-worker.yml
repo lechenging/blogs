@@ -4,6 +4,7 @@ on:
     branches: [rust]
   pull_request:
     paths:
+      - 'build.sh'
       - 'rust-worker/**'
       - 'functions/api/**'
       - '.github/workflows/rust-worker.yml'
@@ -24,11 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.0'
-      - run: node --experimental-sqlite tests/contract.mjs --legacy
-      - run: node --test tests/bindings.mjs
-      - run: rustup target add wasm32-unknown-unknown
-      - run: cargo test --locked
       - run: npm ci
+      - run: bash ../build.sh
       - run: npm run preview:build
-      - run: node --experimental-sqlite tests/contract.mjs
       - run: npm run test:local

@@ -1,8 +1,23 @@
 # 第一阶段：Rust Worker 兼容后端
 
-这是独立的预览工程。现有 Pages 的 HTML、`functions/api/`、D1 表和 R2 路径保持原状。
-切换 Git 分支本身不会切换后端。若现有 Pages 项目自动构建所有分支，请排除 rust 分支；
-不要将仓库根目录作为新 Worker 的静态资源目录。
+## Cloudflare Pages 从 GitHub 自动构建
+
+先把包含根目录 `build.sh` 的 `rust` 分支推到 GitHub，再在现有 Pages 项目中设置：
+
+| 配置项 | 值 |
+| --- | --- |
+| 生产分支 | `rust`，启用自动部署 |
+| 框架预设 | None |
+| 根目录 | 留空，使用仓库根目录 |
+| 构建命令 | `bash build.sh` |
+| 构建输出目录 | `rust-worker/target/pages` |
+| 构建变量 | `NODE_VERSION=22.22.0` |
+
+保留现有生产绑定 `DB`、`MY_BUCKET` 和环境变量。不要把仓库根目录作为发布目录。
+脚本按需安装 Rust stable 和 WASM 目标，安装锁定依赖，运行新旧接口测试并检查产物。
+脚本本身不登录、不发布、不执行数据库迁移。测试失败会以非零状态退出。
+GitHub Actions 是独立的验证任务；生产发布由 Cloudflare Pages 的 Git 集成负责。
+如启用其他分支预览，须确保这些分支也具备相同的构建入口。
 
 ## 运行结构
 

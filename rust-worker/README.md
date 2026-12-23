@@ -16,23 +16,23 @@
 
 ## 验证（在 rust-worker 目录执行）
 
-需要 Node.js 22.22+、Rust stable、wasm-pack 和 Wrangler 4。首次构建需要网络。
-仓库暂未生成 Cargo.lock；首次验证通过后应将锁文件纳入版本控制。
+需要 Node.js 22.22+ 和 Rust stable。首次构建需要网络。npm ci 安装锁定版本的 wasm-pack 和 Wrangler。
 
 ```sh
 node --experimental-sqlite tests/contract.mjs --legacy
 node --test tests/bindings.mjs
 rustup target add wasm32-unknown-unknown
-cargo install wasm-pack --locked
-cargo test
-node stage.mjs
-npx wrangler@4 deploy --dry-run --outdir target/preview
+cargo test --locked
+npm ci
+npm run preview:build
 node --experimental-sqlite tests/contract.mjs
+npm run test:local
 ```
 
 dry-run 通过 wrangler.toml 的 build.command 调用 wasm-pack，不发布 Worker。
 两次 contract 测试分别使用原 Functions 和真实编译产物，D1 替身使用 schema.sql 与内存 SQLite，
-R2 和 GitHub 为模拟服务。GitHub Actions 对 rust 分支执行相同验证，不携带部署凭据。
+R2 和 GitHub 为模拟服务。test:local 通过 Wrangler 在本机启动隔离的 Worker、D1 和 R2，
+用 HTTP 请求验证静态资源、登录、图片上传、文章、评论及清理。GitHub Actions 对 rust 分支执行相同验证，不携带部署凭据。
 还需在真实 Workers 预览验证 D1/R2 行为、CPU 时间与压缩体积，不能以模拟测试替代。
 
 ## 隔离预览

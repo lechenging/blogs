@@ -27,8 +27,8 @@ jobs:
       - run: node --experimental-sqlite tests/contract.mjs --legacy
       - run: node --test tests/bindings.mjs
       - run: rustup target add wasm32-unknown-unknown
-      - run: cargo test
-      - run: cargo install wasm-pack --locked
-      - run: node stage.mjs
-      - run: npx --yes wrangler@4 deploy --dry-run --outdir target/preview
+      - run: cargo test --locked
+      - run: npm ci
+      - run: npm run preview:build
       - run: node --experimental-sqlite tests/contract.mjs
+      - run: npm run test:local

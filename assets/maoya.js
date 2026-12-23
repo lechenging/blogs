@@ -31,14 +31,16 @@
     const motion = widget.querySelector('.maoya-motion');
     const searchInput = document.getElementById('search-input');
     const overlay = document.getElementById('image-preview-overlay');
-    const patrolMedia = window.matchMedia('(min-width: 768px) and (min-height: 461px) and (hover: hover) and (pointer: fine)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const motionKey = 'blog-maoya-stay-put';
+    const portrait = petImage.src;
     let stayPut = false;
-    let walkTimer;
+    let timer;
+    let movement;
     let scrollTimer;
     let isScrolling = false;
     let isHovered = false;
+    let trips = 0;
 
     try {
         stayPut = localStorage.getItem(motionKey) === 'true';
@@ -48,11 +50,12 @@
 
     function showImageFallback() {
         petImage.hidden = true;
+        resetPosition();
         avatar.querySelector('.maoya-avatar-fallback').hidden = false;
     }
 
     petImage.addEventListener('error', showImageFallback);
-    if (petImage.complete && petImage.naturalWidth === 0) showImageFallback();
+
 
     function updateActions() {
         const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -71,39 +74,179 @@
         panel.hidden = !open;
         trigger.setAttribute('aria-expanded', String(open));
         if (open) {
-            (panel.querySelector('.maoya-actions .maoya-action:not([hidden])') || close).focus();
+            placePanel();
+            (search.hidden ? home : search).focus({ preventScroll: true });
         } else if (restoreFocus && !widget.hidden) {
             trigger.focus({ preventScroll: true });
         }
-        refreshPatrol();
+        syncActivity();
     }
 
-    function canPatrol() {
-        const active = document.activeElement;
-        return patrolMedia.matches && !reducedMotion.matches && !stayPut && !widget.hidden
-            && !document.hidden && !isScrolling && !isHovered && panel.hidden
-            && !(active && (widget.contains(active)
-                || active.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')));
+    // The button travels, but the panel stays in viewport coordinates.
+    function placePanel() {
+        const pet = trigger.getBoundingClientRect();
+        const gap = 12;
+        const left = pet.left + (pet.width - panel.offsetWidth) / 2;
+        const above = pet.top - gap - panel.offsetHeight;
+        const top = above >= gap ? above : pet.bottom + gap;
+        panel.style.left = clamp(left, gap, document.documentElement.clientWidth - panel.offsetWidth - gap) + 'px';
+        panel.style.top = clamp(top, gap, window.innerHeight - panel.offsetHeight - gap) + 'px';
     }
 
-    function refreshPatrol() {
-        window.clearTimeout(walkTimer);
-        widget.classList.remove('is-walking');
-        if (!canPatrol()) return;
+    const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
+    const random = (min, max) => min + Math.random() * (max - min);
+    const translate = (x, y) => 'translate(' + x + 'px,' + y + 'px)';
 
-        walkTimer = window.setTimeout(() => {
-            if (!canPatrol()) return;
-            const distance = 98 + Math.round(Math.random() * 74);
-            widget.style.setProperty('--maoya-distance', '-' + distance + 'px');
-            widget.classList.add('is-walking');
-        }, 30000 + Math.round(Math.random() * 60000));
+    function pose(name) {
+        if (widget.dataset.pose === name) return;
+        widget.dataset.pose = name;
+        if (!petImage.hidden) petImage.src = name === 'idle' ? portrait : portrait + '#' + name;
+    }
+
+    function stop() {
+        clearTimeout(timer);
+        if (movement) {
+            // Freeze at the current pixel, not at the start or end of the flight.
+            trigger.style.transform = getComputedStyle(trigger).transform;
+            movement.cancel();
+            movement = null;
+        }
+        pose('idle');
+    }
+
+    function resetPosition() {
+        stop();
+        trigger.style.transform = '';
+        avatar.style.removeProperty('--facing');
+        if (!panel.hidden) placePanel();
+    }
+
+    function bounds() {
+        const anchor = widget.getBoundingClientRect();
+        return {
+            anchor,
+            maxX: document.documentElement.clientWidth - anchor.width - 12,
+            maxY: window.innerHeight - anchor.height - 12
+        };
+    }
+
+    // Reject landing spots that overlap clickable controls or reading text.
+    function clearSpot(x, y, size, allowText = false) {
+        for (const dx of [0.15, 0.5, 0.85]) {
+            for (const dy of [0.2, 0.8]) {
+                const hit = document.elementFromPoint(x + dx * size.width, y + dy * size.height);
+                if (!hit || hit.closest('button,a,input,textarea,select,summary,label,[contenteditable],.maoya')) return false;
+                if (!allowText && hit.closest('p,h1,h2,h3,pre,li,td')) return false;
+            }
+        }
+        return true;
+    }
+
+    function move(kind, x, y, done) {
+        const start = trigger.getBoundingClientRect();
+        const { anchor, maxY } = bounds();
+        const flying = kind === 'fly';
+        const distance = Math.hypot(x - start.left, y - start.top);
+        const direction = x < start.left ? -1 : 1;
+        const at = (left, top) => translate(left - anchor.left, top - anchor.top);
+        const frames = [{ transform: at(start.left, start.top) }];
+        if (flying) {
+            const arc = random(0.15, 0.32) * maxY * (Math.random() < 0.5 ? -1 : 1);
+            for (let i = 1; i < 20; i++) {
+                const t = i / 20;
+                const height = start.top + (y - start.top) * t + arc * Math.sin(Math.PI * t);
+                frames.push({ transform: at(start.left + (x - start.left) * t, clamp(height, 12, maxY)) });
+            }
+        }
+        frames.push({ transform: at(x, y) });
+        avatar.style.setProperty('--facing', direction);
+        pose(kind);
+        movement = trigger.animate(frames, {
+            duration: flying ? clamp(distance * 3.6, 2000, 5500) : clamp(distance * 17, 900, 3600),
+            easing: flying ? 'ease-in-out' : 'linear',
+            fill: 'forwards'
+        });
+        movement.onfinish = event => {
+            if (event.target !== movement) return;
+            trigger.style.transform = at(x, y);
+            movement.cancel();
+            movement = null;
+            pose('idle');
+            done();
+        };
+    }
+
+    function rest() {
+        const nap = trips % 3 === 0;
+        pose(nap ? 'sleep' : 'idle');
+        timer = setTimeout(nextTrip, nap ? random(6500, 10000) : random(3500, 6500));
+    }
+
+    function nod(done) {
+        pose('nod');
+        timer = setTimeout(done, 1200);
+    }
+
+    function walk() {
+        const pet = trigger.getBoundingClientRect();
+        const { maxX } = bounds();
+        const direction = pet.left > maxX / 2 ? -1 : 1;
+        const distance = Math.min(random(90, 210), maxX * 0.4);
+        for (const sign of [direction, -direction]) {
+            const x = clamp(pet.left + sign * distance, 12, maxX);
+            if (Math.abs(x - pet.left) > 40 && clearSpot(x, pet.top, pet)) {
+                move('walk', x, pet.top, rest);
+                return;
+            }
+        }
+        // On a crowded page, march in place rather than stop over a control.
+        pose('walk');
+        timer = setTimeout(rest, 1450);
+    }
+
+    function nextTrip() {
+        if (stayPut) {
+            trips++;
+            nod(rest);
+            return;
+        }
+        const { anchor, maxX, maxY } = bounds();
+        if (maxX < 48 || maxY < 48) {
+            resetPosition();
+            return;
+        }
+        // Visit upper left, upper right, lower left, lower right with variable landings.
+        const right = trips % 2 === 1;
+        const high = trips % 4 < 2;
+        trips++;
+        for (let i = 0; i < 24; i++) {
+            const edge = i >= 12;
+            const dx = edge ? 12 : random(12, maxX * 0.46);
+            const dy = random(12, maxY * 0.48);
+            const x = right ? maxX + 12 - dx : dx;
+            const y = high ? dy : maxY + 12 - dy;
+            if (clearSpot(x, y, anchor, i >= 18)) {
+                move('fly', x, y, () => nod(walk));
+                return;
+            }
+        }
+        nod(rest);
+    }
+
+    function syncActivity() {
+        stop();
+        if (widget.hidden || petImage.hidden || reducedMotion.matches || document.hidden ||
+            isScrolling || isHovered || !panel.hidden || trigger.matches(':focus-visible') ||
+            document.activeElement?.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+        timer = setTimeout(nextTrip, random(3000, 5500));
     }
 
     function syncMotionControl() {
-        motion.hidden = !patrolMedia.matches || reducedMotion.matches;
-        motion.textContent = stayPut ? '让它出来溜达' : '让它待在角落';
-        if (motion.hidden && document.activeElement === motion) close.focus();
-        refreshPatrol();
+        motion.hidden = reducedMotion.matches;
+        motion.textContent = stayPut ? '让它自由飞行' : '让它待在角落';
+        if (stayPut || reducedMotion.matches) resetPosition();
+        if (!panel.hidden) placePanel();
+        syncActivity();
     }
 
     trigger.addEventListener('click', () => showPanel(panel.hidden));
@@ -127,17 +270,17 @@
         syncMotionControl();
     });
 
-    widget.addEventListener('pointerenter', () => {
+    trigger.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse') return;
         isHovered = true;
-        if (!widget.classList.contains('is-walking')) refreshPatrol();
+        syncActivity();
     });
-    widget.addEventListener('pointerleave', () => {
+    trigger.addEventListener('pointerleave', () => {
         isHovered = false;
-        if (!widget.classList.contains('is-walking')) refreshPatrol();
+        syncActivity();
     });
-    avatar.addEventListener('animationend', (event) => {
-        if (event.target === avatar && event.animationName === 'maoya-stroll') refreshPatrol();
-    });
+    trigger.addEventListener('pointerdown', stop);
+    trigger.addEventListener('pointercancel', syncActivity);
 
     document.addEventListener('pointerdown', (event) => {
         if (!panel.hidden && !widget.contains(event.target)) showPanel(false);
@@ -150,22 +293,23 @@
     });
     document.addEventListener('focusin', (event) => {
         if (!panel.hidden && !widget.contains(event.target)) showPanel(false);
-        else refreshPatrol();
+        else syncActivity();
     });
-    document.addEventListener('focusout', () => window.setTimeout(refreshPatrol, 0));
-    document.addEventListener('visibilitychange', refreshPatrol);
+    document.addEventListener('focusout', () => window.setTimeout(syncActivity, 0));
+    document.addEventListener('visibilitychange', syncActivity);
     window.addEventListener('scroll', () => {
         if (!isScrolling) {
             isScrolling = true;
-            refreshPatrol();
+            syncActivity();
         }
         window.clearTimeout(scrollTimer);
         scrollTimer = window.setTimeout(() => {
             isScrolling = false;
-            refreshPatrol();
+            syncActivity();
         }, 250);
     }, { passive: true });
     window.addEventListener('hashchange', () => {
+        resetPosition();
         updateActions();
         showPanel(false, panel.contains(document.activeElement));
     });
@@ -177,17 +321,20 @@
             isHovered = false;
             showPanel(false);
         } else {
-            refreshPatrol();
+            syncActivity();
         }
     }
 
     if (overlay) {
         new MutationObserver(syncOverlay).observe(overlay, { attributes: true, attributeFilter: ['class'] });
     }
-    [patrolMedia, reducedMotion].forEach((query) => {
-        query.addEventListener('change', syncMotionControl);
+    reducedMotion.addEventListener('change', syncMotionControl);
+    window.addEventListener('resize', () => {
+        resetPosition();
+        syncActivity();
     });
 
+    if (petImage.complete && petImage.naturalWidth === 0) showImageFallback();
     updateActions();
     syncOverlay();
     syncMotionControl();

@@ -341,7 +341,6 @@ body .semi-admin-table { min-width: 820px; font-size: 14px; }
     body .maoya,body .maoya[data-maoya-with-back-top] { right: max(4px,env(safe-area-inset-right)); }
     body .back-to-top { right: max(8px,env(safe-area-inset-right)); bottom: calc(114px + env(safe-area-inset-bottom)); }
     body:has(.maoya-trigger[aria-expanded=true]) .back-to-top { visibility: hidden; }
-    body .maoya-panel { right: 12px; }
 }
 @media (max-width: 1080px) {
     .feed { grid-template-columns: minmax(0,1fr); }

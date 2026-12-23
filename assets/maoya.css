@@ -7,6 +7,7 @@
     right: var(--maoya-right);
     bottom: var(--maoya-bottom);
     line-height: 1.45;
+    pointer-events: none;
 }
 
 .maoya[data-maoya-with-back-top] {
@@ -24,6 +25,8 @@
 }
 
 .maoya-trigger {
+    pointer-events: auto;
+    touch-action: manipulation;
     display: grid;
     place-items: center;
     width: 82px;
@@ -63,11 +66,10 @@
 
 .maoya-panel {
     box-sizing: border-box;
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 10px);
+    position: fixed;
+    pointer-events: auto;
     width: min(260px, calc(100vw - var(--maoya-right) - 62px));
-    max-height: calc(100dvh - var(--maoya-bottom) - 96px);
+    max-height: calc(100dvh - 24px);
     overflow: auto;
     padding: 12px;
     border: 1px solid #dae5f3;
@@ -150,27 +152,55 @@
     outline-offset: -2px;
 }
 
-.maoya.is-walking .maoya-trigger {
+/* Move the hit target with the pet. Only the artwork tilts or bobs. */
+.maoya-avatar {
+    position: relative;
     pointer-events: none;
+    transform: scaleX(var(--facing, 1));
 }
-
-.maoya.is-walking .maoya-avatar {
-    pointer-events: auto;
-    animation: maoya-stroll 5.4s both;
+.maoya[data-pose="fly"] .maoya-avatar img {
+    animation: maoya-glide .9s ease-in-out infinite alternate;
 }
-
-.maoya.is-walking .maoya-avatar img {
-    animation: maoya-steps 0.42s 12;
+.maoya[data-pose="fly"] .maoya-avatar::before,
+.maoya[data-pose="fly"] .maoya-avatar::after {
+    content: '';
+    position: absolute;
+    top: 55%;
+    right: 94%;
+    width: 30%;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #448cff);
+    animation: maoya-trail .65s ease-out infinite;
 }
-
-@keyframes maoya-stroll {
-    0%, 6%, 100% { transform: translateX(0); }
-    44%, 56% { transform: translateX(var(--maoya-distance, -120px)); }
+.maoya[data-pose="fly"] .maoya-avatar::after {
+    top: 70%;
+    width: 20%;
+    animation-delay: -.32s;
 }
-
-@keyframes maoya-steps {
-    0%, 100% { transform: translateY(0) rotate(-3deg); }
-    50% { transform: translateY(-3px) rotate(3deg); }
+.maoya[data-pose="sleep"] .maoya-avatar::after {
+    content: 'z Z';
+    position: absolute;
+    top: 8%;
+    right: 4%;
+    color: #284578;
+    text-shadow: 0 1px 2px white;
+    font-size: 14px;
+    font-weight: 700;
+    animation: maoya-dream 2.6s ease-out infinite;
+}
+@keyframes maoya-glide {
+    from { transform: translateY(3px) rotate(6deg); }
+    to { transform: translateY(-4px) rotate(12deg); }
+}
+@keyframes maoya-trail {
+    from { opacity: .85; transform: translateX(20%); }
+    to { opacity: 0; transform: translateX(-55%); }
+}
+@keyframes maoya-dream {
+    0% { opacity: 0; transform: scaleX(var(--facing, 1)) scale(.65); }
+    30%, 70% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-10px) scaleX(var(--facing, 1)); }
 }
 
 @media (max-width: 767px), (max-height: 460px), (hover: none), (pointer: coarse) {
@@ -187,18 +217,10 @@
         width: 44px;
         height: 42px;
     }
-
-    .maoya-panel {
-        max-height: calc(100dvh - var(--maoya-bottom) - 68px);
-    }
-
-    .maoya.is-walking :is(.maoya-avatar, .maoya-avatar img) {
-        animation: none;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .maoya.is-walking :is(.maoya-avatar, .maoya-avatar img) {
-        animation: none;
-    }
+    .maoya[data-pose] .maoya-avatar img,
+    .maoya[data-pose] .maoya-avatar::before,
+    .maoya[data-pose] .maoya-avatar::after { animation: none; }
 }

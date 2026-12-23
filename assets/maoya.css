@@ -145,11 +145,65 @@
 }
 
 .maoya .maoya-motion {
-    margin-top: 6px;
-    background: transparent;
-    color: #48627f;
-    font-size: 13px;
-    font-weight: 500;
+    min-width: 0;
+    margin: 20px 0 0;
+    padding: 0;
+    border: 0;
+    color: var(--maoya-ink);
+    font-size: 14px;
+}
+
+.maoya-motion legend {
+    margin-bottom: 6px;
+    padding: 0 10px;
+    color: var(--quiet, #48627f);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.maoya-motion label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.maoya-motion svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.maoya-motion span { padding: 7px 0; }
+.maoya-motion small {
+    display: block;
+    color: var(--quiet, #48627f);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.maoya-motion input {
+    order: 1;
+    margin: 0 0 0 auto;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    accent-color: var(--warm, #a93e14);
+    cursor: pointer;
+}
+
+.maoya-motion label:hover { color: var(--warm, #a93e14); }
+.maoya-motion label:has(:checked) {
+    color: var(--warm, #a93e14);
+    font-weight: 600;
+    box-shadow: inset 3px 3px 6px var(--dark, #ccd6e5), inset -3px -3px 6px white;
 }
 
 .maoya button.maoya-close:hover,
@@ -239,11 +293,6 @@
     .maoya[data-pose] .maoya-avatar::after { animation: none; }
 }
 
-.maoya .maoya-motion {
-    cursor: pointer;
-    display: block;
-    border: 1px solid var(--quiet, #48627f);
-}
 .maoya[data-pose="drag"] .maoya-avatar {
     transform: rotate(var(--tilt, 0deg)) scaleX(var(--facing, 1));
 }

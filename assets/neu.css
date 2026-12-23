@@ -295,7 +295,6 @@ body .maoya-panel { padding: 18px; }
 body .maoya .maoya-action:active { box-shadow: var(--inset); color: var(--warm); }
 body .maoya .maoya-action { color: var(--ink); background: var(--surface); border-radius: 16px; }
 .maoya .maoya-prompt { color: var(--quiet); margin-bottom: 16px; }
-body .maoya .maoya-motion { margin-top: 20px; }
 body .maoya .maoya-action:hover,body .maoya button.maoya-close:hover { background: var(--surface); color: var(--warm); }
 
 /* Management */

@@ -16,11 +16,17 @@
         '    <button class="maoya-action maoya-search" type="button" hidden>搜索文章</button>',
         '    <a class="maoya-action maoya-home" href="/" hidden>返回首页</a>',
         '  </div>',
-        '  <select class="maoya-action maoya-motion" aria-label="冒芽活动模式">',
-        '    <option value="free">自由活动（文章页陪读）</option>',
-        '    <option value="quiet">安静陪读</option>',
-        '    <option value="fixed">固定位置</option>',
-        '  </select>',
+        '  <fieldset class="maoya-motion"><legend>活动模式</legend>',
+        '    <label><input type="radio" name="maoya-mode" value="free">',
+        '      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8-8-3Zm8 3L21 3"/></svg>',
+        '      <span>自由活动<small>文章页自动陪读</small></span></label>',
+        '    <label><input type="radio" name="maoya-mode" value="quiet">',
+        '      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>',
+        '      <span>安静陪读</span></label>',
+        '    <label><input type="radio" name="maoya-mode" value="fixed">',
+        '      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="3"/></svg>',
+        '      <span>固定位置</span></label>',
+        '  </fieldset>',
         '</section>'
     ].join('');
 
@@ -52,6 +58,7 @@
     let isScrolling = false;
     let isHovered = false;
     let trips = 0;
+    let clockVisited = false;
     let drag = null;
     let suppressClick = false;
     let restUntil = 0;
@@ -274,13 +281,47 @@
         timer = setTimeout(rest, 1450);
     }
 
+    function clockSeat() {
+        const clock = document.querySelector('.clock-case')?.getBoundingClientRect();
+        if (!clock?.width) return null;
+        const { anchor, maxX, maxY } = bounds();
+        const x = clock.left + (clock.width - anchor.width) / 2;
+        // The body rests on the curved rim; the feet hang in front of it.
+        const y = clock.top - anchor.height * .78;
+        if (x < 12 || x > maxX || y < 12 || y > maxY) return null;
+        return { x, y, clock, anchor };
+    }
+
+    function sitOnClock() {
+        const seat = clockSeat();
+        if (!seat) return syncActivity();
+        const { x, y, anchor } = seat;
+        trigger.style.transform = translate(x - anchor.left, y - anchor.top);
+        clockVisited = true;
+        clearTimeout(timer);
+        pose('sit');
+        timer = setTimeout(nextTrip, 12000);
+    }
+
+    function flyToClock() {
+        const seat = clockSeat();
+        if (!seat || !clearSpot(seat.x, seat.y, seat.anchor)) return false;
+        move('fly', seat.x, seat.y, sitOnClock);
+        return true;
+    }
+
     function dock() {
         const { anchor, maxX, maxY } = bounds();
         const targets = [...document.querySelectorAll('.clock-case,.search-well,.semi-post-card')];
         if (!targets.length) return false;
         const first = Math.floor(random(0, targets.length));
         for (let i = 0; i < targets.length; i++) {
-            const rect = targets[(first + i) % targets.length].getBoundingClientRect();
+            const target = targets[(first + i) % targets.length];
+            if (target.matches('.clock-case')) {
+                if (flyToClock()) return true;
+                continue;
+            }
+            const rect = target.getBoundingClientRect();
             const x = rect.left + (rect.width - anchor.width) / 2;
             const y = rect.top - anchor.height;
             if (!rect.width || y < 12 || y > maxY || x < 12 || x > maxX || !clearSpot(x, y, anchor)) continue;
@@ -294,6 +335,8 @@
     }
 
     function nextTrip() {
+        if (paused()) return syncActivity();
+        if (!clockVisited && flyToClock()) return;
         if (trips % 3 === 2 && dock()) {
             trips++;
             return;
@@ -358,11 +401,14 @@
         stop();
         if (paused()) return;
         napTimer = setTimeout(nap, Math.max(1500, lastInput + (night ? 25000 : 45000) - performance.now()));
-        if (roaming()) timer = setTimeout(nextTrip, Math.max(random(3000, 5500), restUntil - performance.now()));
+        if (roaming()) {
+            const delay = !clockVisited && clockSeat() ? 1200 : random(3000, 5500);
+            timer = setTimeout(nextTrip, Math.max(delay, restUntil - performance.now()));
+        }
     }
 
     function syncMotionControl() {
-        motion.value = mode;
+        motion.querySelector('input[value="' + mode + '"]').checked = true;
         motion.hidden = reducedMotion.matches;
         if (mode === 'quiet' || reducedMotion.matches || (reading() && mode === 'free')) resetPosition();
         if (!panel.hidden) placePanel();
@@ -425,8 +471,8 @@
         }
     });
 
-    motion.addEventListener('change', () => {
-        mode = motion.value;
+    motion.addEventListener('change', event => {
+        mode = event.target.value;
         try {
             localStorage.setItem(motionKey, mode);
         } catch {
@@ -438,11 +484,11 @@
     trigger.addEventListener('pointerenter', event => {
         if (event.pointerType !== 'mouse' || sliding) return;
         isHovered = true;
-        syncActivity();
+        if (widget.dataset.pose !== 'sit') syncActivity();
     });
     trigger.addEventListener('pointerleave', () => {
         isHovered = false;
-        syncActivity();
+        if (widget.dataset.pose !== 'sit') syncActivity();
     });
     trigger.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0 || drag) return;
@@ -525,8 +571,19 @@
         else if (moved) restUntil = performance.now() + 10000;
         if (moved && !cancelled) isHovered = false;
         syncActivity();
-        if (moved && !cancelled && roaming() && !paused() && time - released.time < 80 &&
-            Math.hypot(vx, vy) > 1.1) toss(released);
+        if (!moved || cancelled || !roaming() || paused()) return;
+        const seat = clockSeat();
+        if (seat) {
+            const pet = trigger.getBoundingClientRect();
+            const { clock } = seat;
+            const cx = pet.left + pet.width / 2;
+            const cy = pet.top + pet.height / 2;
+            if (cx >= clock.left && cx <= clock.right && cy >= seat.y && cy <= clock.bottom) {
+                sitOnClock();
+                return;
+            }
+        }
+        if (time - released.time < 80 && Math.hypot(vx, vy) > 1.1) toss(released);
     }
 
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -594,6 +651,7 @@
     }, { passive: true });
     window.addEventListener('hashchange', () => {
         finishedReading = false;
+        clockVisited = false;
         active();
         if (mode !== 'fixed') resetPosition();
         else endDrag(true);

@@ -44,7 +44,7 @@
       }
       svg[data-pose="sit"] .foot-left { animation: dangle .96s ease-in-out infinite; }
       svg[data-pose="sit"] .foot-right { animation: dangle .96s -.48s ease-in-out infinite; }
-      svg[data-pose="sit"] .head { transform: translateY(3px) scaleY(.92); }
+      svg[data-pose="sit"] .head { transform: translateY(-13px) scaleY(.88); }
       svg[data-mood="dizzy"] .head { animation: wobble .4s ease-in-out 4; }
       svg[data-mood="shy"] .blush, svg[data-mood="grumpy"] .frown,
       svg[data-mood="dizzy"] .stars, svg[data-mood="yawn"] .yawn,
@@ -57,8 +57,8 @@
       .yawn { transform-origin: 100px 122px; animation: yawn 1.2s ease-in-out; }
     }
     @keyframes dangle {
-      0%, 100% { transform: translate(-5px, 5px) rotate(25deg); }
-      50% { transform: translate(5px, 3px) rotate(-25deg); }
+      0%, 100% { transform: translate(-3px, -9px) rotate(34deg) scaleY(1.55); }
+      50% { transform: translate(3px, -9px) rotate(-34deg) scaleY(1.55); }
     }
     @keyframes wobble { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
     @keyframes rub { 50% { transform: translate(4px,-7px); } }
